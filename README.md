@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Proposal Generation (Focal AI)
 
-## Getting Started
+Turn a client meeting into a client-ready investment proposal. An advisor generates an
+AI-drafted recommendation from client data, refines it field-by-field (manual or
+natural-language AI edits), then approves & locks it into a read-only proposal with a
+downloadable PDF.
 
-First, run the development server:
+**Runs fully offline on mocks** — no API keys or Salesforce org required. Real Anthropic
+Claude and Salesforce MCP swap in via env vars when you're ready.
+
+## Run locally (demo)
+
+Requires Node.js 20+.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Pick a client (e.g. Margaret Chen), click **Generate
+Proposal**, edit fields, **Approve & Lock**, then **Download PDF**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For a production-mode run instead:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+The SQLite database is created at `./data/focal.db` (gitignored). Delete `data/` to reset
+all saved proposals.
 
-To learn more about Next.js, take a look at the following resources:
+## Mock vs. live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Nothing needs configuring for the demo — the app auto-selects mocks when keys are absent:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Concern    | No env vars (default)   | With env vars                         |
+| ---------- | ----------------------- | ------------------------------------- |
+| Client data| `MockSalesforceClient` (3 sample clients) | `SalesforceMcpClient` (live MCP reads) |
+| LLM        | `MockLlmClient` (deterministic) | `AnthropicLlmClient` (Claude, structured output) |
 
-## Deploy on Vercel
+The PDF generation, versioning, edit history, and approval/locking are **real
+production code** in both modes — mocks only change where data comes from and who writes
+the draft text.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To go live later, copy `.env.example` to `.env` and set:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+ANTHROPIC_API_KEY=...
+SALESFORCE_MCP_ENDPOINT=...
+SALESFORCE_MCP_ACCESS_TOKEN=...
+```
+
+(The Salesforce MCP transport is currently a documented stub in `src/lib/salesforce/mcp.ts`.)
+
+## Scripts
+
+```bash
+npm run dev        # dev server
+npm run build      # production build
+npm start          # run production build
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
+npm test           # vitest unit tests
+```
+
+## Layout
+
+```
+src/app/                 UI (client list, client workspace) + API routes
+src/lib/types.ts         Brief / Client data models + zod schemas
+src/lib/db.ts            SQLite persistence (versioning, edit history, approval)
+src/lib/briefs.ts        generate / edit-field / approve service layer
+src/lib/llm/             LlmClient interface + Mock + Anthropic implementations
+src/lib/salesforce/      SalesforceClient interface + Mock + MCP implementations
+src/lib/pdf.ts           final-proposal PDF rendering (pdf-lib)
+```
