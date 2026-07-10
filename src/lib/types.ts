@@ -39,7 +39,7 @@ export type BriefStatus = z.infer<typeof briefStatusSchema>;
 
 export const briefSchema = z.object({
   id: z.string(),
-  clientId: z.string(), // Salesforce record ID
+  clientId: z.string(), // CRM record ID
   version: z.number().int(),
   status: briefStatusSchema,
   fields: briefFieldsSchema,
@@ -49,7 +49,7 @@ export const briefSchema = z.object({
 export type Brief = z.infer<typeof briefSchema>;
 
 /**
- * Client data read live from Salesforce. Not persisted as a source of truth.
+ * Client data read live from the CRM. Not persisted as a source of truth.
  */
 export const clientProfileSchema = z.object({
   id: z.string(),

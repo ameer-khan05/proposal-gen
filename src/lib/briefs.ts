@@ -1,5 +1,5 @@
 import { createLlmClient } from "./llm";
-import { createSalesforceClient } from "./salesforce";
+import { createCrmClient } from "./crm";
 import {
   createBrief,
   getBrief,
@@ -9,7 +9,7 @@ import {
 import { Brief, BriefFieldKey, ClientData } from "./types";
 
 /**
- * Generate a new draft brief for a client. Reads client data live from Salesforce
+ * Generate a new draft brief for a client. Reads client data live from the CRM
  * at generation time, then produces a structured draft via the LLM. The brief is
  * persisted at version 1 with status "draft".
  */
@@ -17,10 +17,10 @@ export async function generateBriefForClient(clientId: string): Promise<{
   brief: Brief;
   client: ClientData;
 }> {
-  const salesforce = createSalesforceClient();
+  const crm = createCrmClient();
   const llm = createLlmClient();
 
-  const client = await salesforce.getClientData(clientId);
+  const client = await crm.getClientData(clientId);
   const fields = await llm.generateBrief({ client });
   const brief = createBrief(clientId, fields);
   return { brief, client };
@@ -53,9 +53,9 @@ export async function editFieldWithAi(
     throw new Error("Cannot edit a final (locked) proposal");
   }
 
-  const salesforce = createSalesforceClient();
+  const crm = createCrmClient();
   const llm = createLlmClient();
-  const client = await salesforce.getClientData(brief.clientId);
+  const client = await crm.getClientData(brief.clientId);
 
   const newValue = await llm.editField({
     field,

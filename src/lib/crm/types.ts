@@ -1,10 +1,10 @@
 import { ClientData, ClientProfile } from "../types";
 
 /**
- * Reads client data live from Salesforce. Implementations MUST NOT keep a local
+ * Reads client data live from the CRM. Implementations MUST NOT keep a local
  * cached copy of client data as a source of truth — every read hits the source.
  */
-export interface SalesforceClient {
+export interface CrmClient {
   readonly name: string;
   /** List clients visible to the authenticated advisor (for navigation). */
   listClients(): Promise<Pick<ClientProfile, "id" | "name">[]>;

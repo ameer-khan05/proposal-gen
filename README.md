@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Proposal Generation (Focal AI)
 
-## Getting Started
+Turn a client meeting into a client-ready investment proposal. An advisor generates an
+AI-drafted recommendation from client data, refines it field-by-field (manual or
+natural-language AI edits), then approves & locks it into a read-only proposal with a
+downloadable PDF.
 
-First, run the development server:
+**Runs fully offline on mocks** — no API keys or CRM required. Real Anthropic Claude and
+a live CRM (HubSpot today; Salesforce MCP stubbed) swap in via env vars.
+
+## Run locally (demo)
+
+Requires Node.js 20+.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Pick a client (e.g. Margaret Chen), click **Generate
+Proposal**, edit fields, **Approve & Lock**, then **Download PDF**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For a production-mode run instead:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+You do not need to deploy/host anything to run against real Claude + HubSpot — the app
+makes outbound API calls from wherever it runs. Hosting only matters when you want a
+shared public URL.
 
-To learn more about Next.js, take a look at the following resources:
+The SQLite database is created at `./data/focal.db` (gitignored). Delete `data/` to reset
+all saved proposals.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Mock vs. live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Nothing needs configuring for the demo — the app auto-selects mocks when keys are absent:
 
-## Deploy on Vercel
+| Concern     | No env vars (default)                     | With env vars                                   |
+| ----------- | ----------------------------------------- | ----------------------------------------------- |
+| Client data | `MockCrmClient` (3 sample clients)        | `HubSpotClient` (live HubSpot CRM reads)        |
+| LLM         | `MockLlmClient` (deterministic)           | `AnthropicLlmClient` (Claude, structured output)|
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The PDF generation, versioning, edit history, and approval/locking are **real production
+code** in both modes — mocks only change where data comes from and who writes the draft
+text.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To go live locally, copy `.env.example` to `.env` and set:
+
+```
+ANTHROPIC_API_KEY=...
+HUBSPOT_PRIVATE_APP_TOKEN=...
+```
+
+### HubSpot field mapping
+
+`name` comes from the contact's `firstname`/`lastname`, and meeting notes come from the
+most recent **Note** engagement associated with the contact. The financial-profile fields
+(risk tolerance, time horizon, goals, holdings, age) are read from HubSpot **contact
+properties** — usually custom ones. Map them to your property names via env (defaults in
+`.env.example`):
+
+```
+HUBSPOT_PROP_RISK_TOLERANCE=risk_tolerance
+HUBSPOT_PROP_TIME_HORIZON=time_horizon_years
+HUBSPOT_PROP_GOALS=investment_goals
+HUBSPOT_PROP_HOLDINGS=existing_holdings
+HUBSPOT_PROP_AGE=age
+```
+
+A missing property degrades to blank — generation still runs from the remaining data and
+never invents facts. The Private App needs CRM read scopes:
+`crm.objects.contacts.read` plus notes/engagements read.
+
+## Scripts
+
+```bash
+npm run dev        # dev server
+npm run build      # production build
+npm start          # run production build
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
+npm test           # vitest unit tests
+```
+
+## Layout
+
+```
+src/app/                 UI (client list, client workspace) + API routes
+src/lib/types.ts         Brief / Client data models + zod schemas
+src/lib/db.ts            SQLite persistence (versioning, edit history, approval)
+src/lib/briefs.ts        generate / edit-field / approve service layer
+src/lib/llm/             LlmClient interface + Mock + Anthropic implementations
+src/lib/crm/             CrmClient interface + Mock + HubSpot + Salesforce-MCP (stub)
+src/lib/pdf.ts           final-proposal PDF rendering (pdf-lib)
+```

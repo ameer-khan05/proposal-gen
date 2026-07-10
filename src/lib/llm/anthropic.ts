@@ -8,7 +8,7 @@ import {
 } from "../types";
 import { LlmClient } from "./types";
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-3-5-sonnet-latest";
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5-20250929";
 
 /**
  * Live Claude client. Uses structured output via tool use for BOTH call types.

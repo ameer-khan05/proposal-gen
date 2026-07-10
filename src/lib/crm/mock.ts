@@ -1,10 +1,10 @@
 import { ClientData, ClientProfile } from "../types";
-import { SalesforceClient } from "./types";
+import { CrmClient } from "./types";
 
 /**
- * Mock Salesforce source used when live MCP credentials are absent.
- * Data is defined inline (simulating the Salesforce records) and every call
- * returns a fresh copy — no local mutable cache acts as a source of truth.
+ * Mock CRM source used when no live CRM credentials are present.
+ * Data is defined inline (simulating CRM records) and every call returns a
+ * fresh copy — no local mutable cache acts as a source of truth.
  */
 const MOCK_CLIENTS: ClientData[] = [
   {
@@ -63,13 +63,13 @@ const MOCK_CLIENTS: ClientData[] = [
 function findClient(clientId: string): ClientData {
   const match = MOCK_CLIENTS.find((c) => c.profile.id === clientId);
   if (!match) {
-    throw new Error(`Client ${clientId} not found in Salesforce`);
+    throw new Error(`Client ${clientId} not found in CRM`);
   }
   // Return a deep copy so callers cannot mutate the simulated source of truth.
   return structuredClone(match);
 }
 
-export class MockSalesforceClient implements SalesforceClient {
+export class MockCrmClient implements CrmClient {
   readonly name = "mock";
 
   async listClients(): Promise<Pick<ClientProfile, "id" | "name">[]> {

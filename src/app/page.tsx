@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { createSalesforceClient } from "@/lib/salesforce";
+import { createCrmClient } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const salesforce = createSalesforceClient();
-  const clients = await salesforce.listClients();
+  const crm = createCrmClient();
+  const clients = await crm.listClients();
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
@@ -15,7 +15,7 @@ export default async function HomePage() {
           Proposal Generation for Financial Advisors
         </p>
         <p className="mt-2 text-xs uppercase tracking-wide text-slate-400">
-          Client source: Salesforce ({salesforce.name})
+          Client source: {crm.name}
         </p>
       </div>
 

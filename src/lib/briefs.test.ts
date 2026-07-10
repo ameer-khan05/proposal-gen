@@ -16,6 +16,7 @@ beforeEach(() => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "focal-test-"));
   process.env.FOCAL_DB_PATH = path.join(tmpDir, "test.db");
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.HUBSPOT_PRIVATE_APP_TOKEN;
   delete process.env.SALESFORCE_MCP_ENDPOINT;
   delete process.env.SALESFORCE_MCP_ACCESS_TOKEN;
 });
@@ -27,7 +28,7 @@ afterEach(() => {
 const CLIENT_ID = "0035000001AaBbCc"; // Margaret Chen (conservative) from mock data
 
 describe("generateBriefForClient", () => {
-  it("creates a draft brief at version 1 grounded in Salesforce data", async () => {
+  it("creates a draft brief at version 1 grounded in CRM data", async () => {
     const { briefs } = await loadModules();
     const { brief, client } = await briefs.generateBriefForClient(CLIENT_ID);
 

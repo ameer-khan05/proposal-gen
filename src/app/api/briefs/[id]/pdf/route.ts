@@ -1,5 +1,5 @@
 import { getBrief } from "@/lib/db";
-import { createSalesforceClient } from "@/lib/salesforce";
+import { createCrmClient } from "@/lib/crm";
 import { renderProposalPdf } from "@/lib/pdf";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +18,8 @@ export async function GET(
       status: 400,
     });
   }
-  const salesforce = createSalesforceClient();
-  const client = await salesforce.getClientData(brief.clientId);
+  const crm = createCrmClient();
+  const client = await crm.getClientData(brief.clientId);
   const pdf = await renderProposalPdf(brief, client);
 
   return new Response(Buffer.from(pdf), {

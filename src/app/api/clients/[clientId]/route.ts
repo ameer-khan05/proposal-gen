@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSalesforceClient } from "@/lib/salesforce";
+import { createCrmClient } from "@/lib/crm";
 import { getBriefsForClient } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +9,11 @@ export async function GET(
   _request: Request,
   { params }: { params: { clientId: string } },
 ) {
-  const salesforce = createSalesforceClient();
+  const crm = createCrmClient();
   try {
-    const client = await salesforce.getClientData(params.clientId);
+    const client = await crm.getClientData(params.clientId);
     const briefs = getBriefsForClient(params.clientId);
-    return NextResponse.json({ client, briefs, source: salesforce.name });
+    return NextResponse.json({ client, briefs, source: crm.name });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to read client" },
