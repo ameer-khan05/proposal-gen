@@ -17,6 +17,7 @@ function propMap() {
     goals: process.env.HUBSPOT_PROP_GOALS ?? "investment_goals",
     holdings: process.env.HUBSPOT_PROP_HOLDINGS ?? "existing_holdings",
     age: process.env.HUBSPOT_PROP_AGE ?? "age",
+    meetingNotes: process.env.HUBSPOT_PROP_MEETING_NOTES ?? "meeting_notes",
   };
 }
 
@@ -90,6 +91,7 @@ export class HubSpotClient implements CrmClient {
       props.goals,
       props.holdings,
       props.age,
+      props.meetingNotes,
     ].join(",");
 
     const contact = await this.api<HubSpotContact>(
@@ -106,7 +108,13 @@ export class HubSpotClient implements CrmClient {
       existingHoldings: contact.properties[props.holdings] ?? "",
     };
 
-    const meetingNotes = await this.latestNote(clientId);
+    // Prefer a real Note engagement; fall back to a contact property so a plain
+    // CSV import (with a meeting_notes column) is enough to demo.
+    let meetingNotes = await this.latestNote(clientId);
+    const notesProp = contact.properties[props.meetingNotes];
+    if (!meetingNotes.notes && notesProp) {
+      meetingNotes = { clientId, date: "", notes: notesProp };
+    }
 
     return { profile, meetingNotes };
   }
