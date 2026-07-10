@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createSalesforceClient } from "@/lib/salesforce";
+import { createCrmClient } from "@/lib/crm";
 import { getBriefsForClient } from "@/lib/db";
 import ClientWorkspace from "./ClientWorkspace";
 
@@ -11,10 +11,10 @@ export default async function ClientPage({
 }: {
   params: { clientId: string };
 }) {
-  const salesforce = createSalesforceClient();
+  const crm = createCrmClient();
   let clientData;
   try {
-    clientData = await salesforce.getClientData(params.clientId);
+    clientData = await crm.getClientData(params.clientId);
   } catch {
     notFound();
   }

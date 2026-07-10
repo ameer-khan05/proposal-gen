@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBrief } from "@/lib/db";
-import { createSalesforceClient } from "@/lib/salesforce";
+import { createCrmClient } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ export async function GET(
   if (!brief) {
     return NextResponse.json({ error: "Brief not found" }, { status: 404 });
   }
-  const salesforce = createSalesforceClient();
-  const client = await salesforce.getClientData(brief.clientId);
+  const crm = createCrmClient();
+  const client = await crm.getClientData(brief.clientId);
   return NextResponse.json({ brief, client });
 }

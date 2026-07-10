@@ -87,7 +87,7 @@ function ClientSummary({ client }: { client: ClientData }) {
   return (
     <section className="mb-6 rounded-lg border border-slate-200 bg-white p-5">
       <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-500">
-        Salesforce record (read live)
+        CRM record (read live)
       </h2>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
         <Field label="Risk tolerance" value={client.profile.riskTolerance} />

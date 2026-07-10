@@ -1,16 +1,16 @@
 import { ClientData, ClientProfile } from "../types";
-import { SalesforceClient } from "./types";
+import { CrmClient } from "./types";
 
 /**
- * Live Salesforce client backed by the Salesforce hosted MCP server.
+ * Live CRM client backed by the Salesforce hosted MCP server.
  *
- * This is a placeholder implementation: wiring the MCP transport requires a
- * Salesforce org (sandbox acceptable) with MCP enabled and this application
- * authenticated as an MCP client. Until those credentials are provided, the
- * factory falls back to the mock. The intended shape is documented here so the
- * live wiring is a drop-in replacement.
+ * Placeholder implementation: wiring the MCP transport requires a Salesforce
+ * org (sandbox acceptable) with MCP enabled and this application authenticated
+ * as an MCP client. Until those credentials are provided, the factory falls
+ * back to HubSpot (if configured) or the mock. The intended shape is documented
+ * here so the live wiring is a drop-in replacement.
  */
-export class SalesforceMcpClient implements SalesforceClient {
+export class SalesforceMcpClient implements CrmClient {
   readonly name = "salesforce-mcp";
 
   constructor(
